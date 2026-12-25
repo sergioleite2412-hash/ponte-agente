@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponte Agente</title>
+<style>
+  :root { color-scheme: light dark; --fundo: #f4f6f5; --papel: #fff; --texto: #17211d; --suave: #5b6963; --linha: #d9e0dc; --cor: #0b6b4f; --sobre: #fff; --aviso: #9a4b00; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #111614; --papel: #1a211e; --texto: #e7edea; --suave: #9dada6; --linha: #2e3934; --cor: #5fcfa6; --sobre: #0c1512; --aviso: #f0a860; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .suave { color: var(--suave); }
+  .estado { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 0 0 28px; }
+  .ponto { width: 11px; height: 11px; border-radius: 50%; background: var(--suave); flex: none; }
+  .ponto.sim { background: var(--cor); }
+  .ponto.nao { background: var(--aviso); }
+  ol { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+  li { counter-increment: p; position: relative; padding: 0 0 26px 46px; }
+  li::before { content: counter(p); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--cor); color: var(--cor); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+  li:not(:last-child)::after { content: ""; position: absolute; left: 14.5px; top: 34px; bottom: 8px; width: 1px; background: var(--linha); }
+  .copiar { display: flex; gap: 8px; margin: 8px 0 0; }
+  .copiar code { flex: 1; min-width: 0; background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 12px; font: 13.5px/1.5 ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copiar.texto code { white-space: normal; }
+  button, .botao { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; border: 1px solid var(--cor); background: var(--cor); color: var(--sobre); cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; align-self: flex-start; }
+  button.leve { background: transparent; color: var(--texto); border-color: var(--linha); }
+  button:focus-visible, .botao:focus-visible { outline: 3px solid var(--cor); outline-offset: 2px; }
+  .pe { border-top: 1px solid var(--linha); margin-top: 10px; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .pe p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .problema { color: var(--aviso); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ponte Agente</h1>
+  <p class="suave">Liga o chat do Claude, no browser, a este Mac.</p>
+  <p class="estado" role="status"><span class="ponto" id="ponto"></span><span id="estado">A ligar…</span></p>
+  <p class="problema" id="problema" hidden></p>
+  <p id="outra" hidden><button id="ligar">Ligar outra vez</button></p>
+
+  <ol id="passos" hidden>
+    <li>
+      <h2>Abre os conectores do Claude</h2>
+      <p class="suave">Entra na tua conta. Se já lá tens uma Ponte Agente de outra vez, apaga-a: o endereço antigo deixou de servir. Carrega em Adicionar e escolhe "Adicionar conector personalizado" (Add custom connector).</p>
+      <a class="botao" href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Abrir o Claude</a>
+    </li>
+    <li>
+      <h2>Cola o endereço</h2>
+      <div class="copiar"><code id="endereco"></code><button data-de="endereco">Copiar</button></div>
+    </li>
+    <li>
+      <h2>Escolhe "API key" e cola a chave</h2>
+      <p class="suave">Está em "Sign-in method". Se não aparecer, escolhe "No sign-in" e, em "Request headers", junta <code>x-api-key</code> com a chave. Não mostres a chave a ninguém: quem a tiver usa este Mac.</p>
+      <div class="copiar"><code id="chave">••••••••••••••••••••••••</code><button data-de="chave">Copiar</button></div>
+    </li>
+    <li>
+      <h2>Abre um chat novo e experimenta</h2>
+      <p class="suave">No botão +, em Conectores, liga a Ponte Agente. Depois cola isto:</p>
+      <div class="copiar texto"><code id="teste">Usa a Ponte Agente para ver o que há na minha pasta de trabalho e diz-me o que podes fazer aqui.</code><button data-de="teste">Copiar</button></div>
+    </li>
+  </ol>
+
+  <div class="pe">
+    <p><span class="suave">Pasta de trabalho:</span> <span id="pasta">por escolher</span></p>
+    <span><button class="leve" id="mudar">Mudar pasta</button> <button class="leve" id="desligar">Desligar</button></span>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  let chave = "", acabou = false;
+  const textos = {
+    "a ligar": "A ligar…", "pasta": "Escolhe a pasta na janela que apareceu", "tunel": "A criar o teu endereço (até 1 minuto)…",
+    "pronta": "Pronta. Segue os passos:", "parada": "Parada"
+  };
+  async function pedir(acao, metodo = "GET") {
+    const r = await fetch(location.pathname + acao, { method: metodo });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+  function fim() {
+    acabou = true;
+    $("ponto").className = "ponto";
+    $("estado").textContent = "Desligada. O chat já não chega a este Mac.";
+    for (const id of ["passos", "problema", "outra"]) $(id).hidden = true;
+    document.querySelector(".pe").hidden = true;
+  }
+  let falhas = 0;
+  async function ver() {
+    if (acabou) return;
+    try {
+      const e = await pedir("estado");
+      falhas = 0;
+      chave = e.chave;
+      $("ponto").className = "ponto" + (e.fase === "pronta" ? " sim" : e.fase === "parada" ? " nao" : "");
+      $("estado").textContent = e.fase === "pronta" && e.ligado
+        ? "O Claude está ligado a este Mac" + (e.pedidos ? " · " + e.pedidos + (e.pedidos === 1 ? " pedido" : " pedidos") : "")
+        : textos[e.fase] || e.fase;
+      $("problema").textContent = e.problema || "";
+      $("problema").hidden = !e.problema;
+      $("outra").hidden = e.fase !== "parada";
+      $("passos").hidden = e.fase !== "pronta";
+      if (e.endereco) $("endereco").textContent = e.endereco;
+      $("pasta").textContent = e.pastas.join(", ") || "por escolher";
+    } catch (_) {
+      if (++falhas >= 3) return fim();
+    }
+    setTimeout(ver, 1500);
+  }
+  document.querySelectorAll("[data-de]").forEach(b => b.onclick = async () => {
+    const de = b.dataset.de;
+    await navigator.clipboard.writeText(de === "chave" ? chave : $(de).textContent);
+    b.textContent = "Copiado";
+    setTimeout(() => b.textContent = "Copiar", 1600);
+  });
+  $("mudar").onclick = () => pedir("pasta", "POST");
+  $("ligar").onclick = () => pedir("ligar", "POST");
+  $("desligar").onclick = async () => { await pedir("desligar", "POST"); fim(); };
+  ver();
+</script>
+</body>
+</html>

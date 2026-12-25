@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponte Agente: o chat do Claude a trabalhar no teu Mac</title>
+<meta name="description" content="O chat do Claude corre comandos, vê os erros e mexe nos teus projetos, no teu Mac e com a tua autorização.">
+<style>
+  :root { color-scheme: light dark; --fundo: #f4f6f5; --papel: #fff; --texto: #17211d; --suave: #55635d; --linha: #d9e0dc; --cor: #0b6b4f; --sobre: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #111614; --papel: #1a211e; --texto: #e7edea; --suave: #9dada6; --linha: #2e3934; --cor: #5fcfa6; --sobre: #0c1512; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 17px/1.55 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 72px 20px 80px; }
+  h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 16px; text-wrap: balance; }
+  h2 { font-size: 22px; margin: 52px 0 12px; letter-spacing: -.01em; }
+  h3 { font-size: 17px; margin: 0 0 2px; }
+  p { margin: 0 0 14px; }
+  .suave { color: var(--suave); }
+  .entrada { font-size: 19px; color: var(--suave); max-width: 56ch; }
+  .instalar { background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; padding: 22px; margin: 32px 0 0; }
+  .linha { display: flex; gap: 10px; margin: 12px 0; }
+  .linha code { flex: 1; min-width: 0; background: var(--fundo); border-radius: 8px; padding: 12px 14px; font: 14px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 11px 18px; background: var(--cor); color: var(--sobre); cursor: pointer; align-self: flex-start; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--cor); outline-offset: 2px; }
+  kbd { font: 14px ui-monospace, Menlo, monospace; border: 1px solid var(--linha); border-radius: 5px; padding: 1px 6px; background: var(--fundo); }
+  dl { margin: 0; display: grid; gap: 14px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--suave); }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin: 0 0 6px; }
+  a { color: var(--cor); }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 15px; }
+  @media (max-width: 520px) { .linha { flex-direction: column; } main { padding-top: 40px; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>O chat do Claude a trabalhar no teu Mac</h1>
+  <p class="entrada">Pedes no browser, e ele corre os comandos, vê os erros, corrige e mexe nos teus projetos. Sem mandares capturas de ecrã.</p>
+
+  <section class="instalar" id="mac">
+    <h3>Instalar</h3>
+    <p class="suave">Abre o Terminal (<kbd>⌘</kbd> <kbd>espaço</kbd>, escreve "Terminal"), cola isto e carrega em Enter:</p>
+    <div class="linha"><code id="comando">A preparar o comando…</code><button id="copiar">Copiar</button></div>
+    <p class="suave" style="margin:0">Demora um ou dois minutos, conforme a internet. Depois abre-se uma página com os passos para ligar ao Claude.</p>
+  </section>
+  <section class="instalar" id="outro" hidden>
+    <h3>Por agora, só em Mac</h3>
+    <p class="suave" style="margin:0">Este computador não parece ser um Mac. Abre esta página num Mac para instalar.</p>
+  </section>
+
+  <h2>O que precisas</h2>
+  <ul>
+    <li>Um Mac.</li>
+    <li>Uma conta no claude.ai. A grátis serve, mas só aceita um conector próprio.</li>
+  </ul>
+
+  <h2>Quem manda és tu</h2>
+  <dl>
+    <div><dt>Ler a pasta que escolheste</dt><dd>Faz sem perguntar. O resto dos teus ficheiros fica fechado.</dd></div>
+    <div><dt>Mudar coisas nessa pasta</dt><dd>Aparece uma janela no Mac. Podes autorizar uma vez ou por uma hora.</dd></div>
+    <div><dt>Tudo o resto</dt><dd>Pergunta sempre e mostra-te o comando antes. Lê antes de autorizar.</dd></div>
+    <div><dt>Senhas e chaves</dt><dd>Ficam fechadas, a não ser que autorizes um comando dos que perguntam sempre.</dd></div>
+  </dl>
+
+  <h2>Como fica ligado</h2>
+  <p>A Ponte corre só no teu Mac. Quando a abres, cria um endereço temporário na internet, através da Cloudflare, para o Claude lá chegar. Esse endereço só responde a quem tiver a tua chave, muda de cada vez (no Claude, apagas o conector antigo e adicionas outro) e deixa de existir quando a desligas ou ao fim de duas horas sem uso.</p>
+  <p>O que o chat lê passa pela Cloudflare e vai para a tua conversa no Claude, tal como se o escrevesses lá.</p>
+
+  <h2>Remover</h2>
+  <p>No painel da Ponte, carrega em Desligar. Depois apaga a app "Ponte Agente", na pasta Aplicações do teu utilizador, e a pasta <code>PonteAgente</code>, em Biblioteca &gt; Application Support. No Claude, apaga o conector.</p>
+
+  <footer>Projeto independente, sem ligação à Anthropic nem à Cloudflare. <a id="codigo" href="https://github.com" hidden>Ver o código no GitHub</a></footer>
+</main>
+<script>
+  const base = location.origin + location.pathname.replace(/\/(index\.html)?$/, "");
+  const comando = `curl -fsSL ${base}/instalar.sh | bash -s ${base}`;
+  document.getElementById("comando").textContent = comando;
+  document.getElementById("copiar").onclick = async e => {
+    await navigator.clipboard.writeText(comando);
+    e.target.textContent = "Copiado";
+    setTimeout(() => e.target.textContent = "Copiar", 1600);
+  };
+  if (!/Macintosh/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) {
+    document.getElementById("mac").hidden = true;
+    document.getElementById("outro").hidden = false;
+  }
+  const dono = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (dono) {
+    const a = document.getElementById("codigo");
+    a.href = `https://github.com/${dono[1]}/${location.pathname.split("/")[1] || location.hostname}`;
+    a.hidden = false;
+  }
+</script>
+</body>
+</html>
