@@ -31,6 +31,7 @@ import ponte as P
 AQUI = os.path.dirname(os.path.realpath(__file__))
 SEM_USO = 2 * 3600
 MAX_PEDIDO = 8_000_000
+ESPERA_ENDERECO = 120  # um endereço novo costuma demorar segundos, mas já se viram 40
 SEM_CONFIRMAR = 12  # segundos que se dão ao endereço quando não dá para o confirmar daqui
 ENDERECO = re.compile(r"https://(?!api\.)[a-z0-9-]+\.trycloudflare\.com\b")
 
@@ -304,7 +305,7 @@ class Web:
             erro = next((l for l in reversed(linhas) if " ERR " in l), "")
             raise P.Erro("Não consegui abrir o túnel. Vê se tens internet e tenta outra vez. " + erro[-160:])
         inicio = time.time()
-        while time.time() - inicio < 45 and self.endereco:  # um endereço novo demora uns segundos a existir
+        while time.time() - inicio < ESPERA_ENDERECO and self.endereco:
             r = self.responde(self.endereco)
             if r or self.fim.is_set() or (r is None and registado.is_set() and time.time() - inicio >= SEM_CONFIRMAR):
                 return

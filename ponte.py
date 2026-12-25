@@ -33,7 +33,7 @@ import termios
 import threading
 import time
 
-VERSAO = "2.1.1"
+VERSAO = "2.1.2"
 CASA = os.path.realpath(os.path.expanduser("~"))
 DADOS = os.path.join(CASA, "Library/Application Support/PonteAgente")
 CACHE = os.path.join(CASA, "Library/Caches/PonteAgente")

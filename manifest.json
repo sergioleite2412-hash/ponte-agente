@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "ponte-agente",
   "display_name": "Ponte Agente",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Põe o chat a trabalhar neste Mac: terminal, ficheiros, apps e ecrã.",
   "long_description": "O chat corre comandos, vê os erros, corrige e continua sozinho, sem capturas de ecrã nem copiar e colar.\n\n- **ler**: corre sem perguntar; não escreve e não tem internet.\n- **projeto**: pergunta (dá para autorizar 1 hora); escreve só nas pastas escolhidas.\n- **mac**: pergunta sempre, com o comando à vista.\n\nSenhas, chaves e ficheiros .env ficam fechados. Guarda cópia de cada ficheiro que muda e um registo de tudo em ~/Library/Application Support/PonteAgente.",
   "author": { "name": "Sergio" },
