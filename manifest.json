@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "ponte-agente",
   "display_name": "Ponte Agente",
-  "version": "2.1.2",
+  "version": "3.3.1",
   "description": "Põe o chat a trabalhar neste Mac: terminal, ficheiros, apps e ecrã.",
   "long_description": "O chat corre comandos, vê os erros, corrige e continua sozinho, sem capturas de ecrã nem copiar e colar.\n\n- **ler**: corre sem perguntar; não escreve e não tem internet.\n- **projeto**: pergunta (dá para autorizar 1 hora); escreve só nas pastas escolhidas.\n- **mac**: pergunta sempre, com o comando à vista.\n\nSenhas, chaves e ficheiros .env ficam fechados. Guarda cópia de cada ficheiro que muda e um registo de tudo em ~/Library/Application Support/PonteAgente.",
   "author": { "name": "Sergio" },
@@ -12,24 +12,28 @@
     "mcp_config": {
       "command": "/usr/bin/python3",
       "args": ["-B", "${__dirname}/ponte.py", "mcp", "${user_config.pastas}"],
-      "env": { "PONTE_PERGUNTAR_SEMPRE": "${user_config.perguntar_sempre}" }
+      "env": { "PONTE_PERGUNTAR_SEMPRE": "${user_config.perguntar_sempre}", "PONTE_MAC_TODO": "${user_config.mac_todo}" }
     }
   },
   "tools": [
     { "name": "comecar", "description": "Mostra as pastas, os projetos e como trabalhar" },
+    { "name": "continuar", "description": "Continua um trabalho que ficou a meio noutra conversa" },
+    { "name": "guardar_ponto", "description": "Guarda o que está feito e o que falta" },
     { "name": "terminal", "description": "Corre um comando e devolve a saída, os erros e o código" },
     { "name": "terminal_ver", "description": "Mostra a saída de um comando em segundo plano" },
     { "name": "terminal_escrever", "description": "Responde a um programa que está à espera" },
     { "name": "terminal_parar", "description": "Pára um comando" },
-    { "name": "ficheiro_ler", "description": "Lê um ficheiro ou mostra uma imagem" },
+    { "name": "ficheiro_ler", "description": "Lê um ficheiro, um PDF ou um notebook, ou mostra uma imagem" },
     { "name": "ficheiro_editar", "description": "Troca um pedaço de texto" },
     { "name": "ficheiro_escrever", "description": "Cria ou substitui um ficheiro" },
     { "name": "desfazer", "description": "Desfaz a última mudança num ficheiro" },
+    { "name": "lixo", "description": "Manda para o Lixo, de onde se recupera" },
     { "name": "pasta_listar", "description": "Mostra o que há numa pasta" },
     { "name": "procurar", "description": "Procura texto ou ficheiros" },
     { "name": "abrir", "description": "Abre uma app, um ficheiro ou uma página" },
     { "name": "apps", "description": "Diz que apps estão abertas e instaladas" },
     { "name": "ecra_ver", "description": "Vê o ecrã" },
+    { "name": "ecra_usar", "description": "Clica e escreve dentro das apps (só com o Mac todo)" },
     { "name": "plano", "description": "Lista de passos para trabalhos grandes" }
   ],
   "prompts": [
@@ -52,6 +56,13 @@
       "type": "boolean",
       "title": "Perguntar em todas as mudanças",
       "description": "Tira o botão \"Autorizar 1 hora\".",
+      "default": false,
+      "required": false
+    },
+    "mac_todo": {
+      "type": "boolean",
+      "title": "Dar acesso ao Mac todo",
+      "description": "O chat lê, muda e corre o que quiser neste Mac sem perguntar. Só pergunta para apagar, publicar, senhas, mensagens, arranque automático e administrador. Se uma página ou um ficheiro o enganar, pode fazer estragos.",
       "default": false,
       "required": false
     }

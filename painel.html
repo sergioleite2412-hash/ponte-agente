@@ -31,42 +31,82 @@
   .pe { border-top: 1px solid var(--linha); margin-top: 10px; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .pe p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .problema { color: var(--aviso); }
+  section { background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+  section p:last-child { margin-bottom: 0; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  ul.permissoes { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--linha); }
+  ul.permissoes li { counter-increment: none; padding: 10px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linha); }
+  ul.permissoes li::before, ul.permissoes li::after { display: none !important; }
+  .ligada { color: var(--cor); font-weight: 600; }
+  #passos { margin-top: 28px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Ponte Agente</h1>
+  <h1>Ponte Agente<span id="mac"></span></h1>
   <p class="suave">Liga o chat do Claude, no browser, a este Mac.</p>
   <p class="estado" role="status"><span class="ponto" id="ponto"></span><span id="estado">A ligar…</span></p>
+  <p class="suave" id="quem" hidden></p>
+  <div id="estranhos" hidden style="margin:0 0 20px"><p class="problema" id="estranhos-texto" style="margin:0 0 8px"></p><button class="leve" id="origem"></button></div>
   <p class="problema" id="problema" hidden></p>
   <p id="outra" hidden><button id="ligar">Ligar outra vez</button></p>
+
+  <section id="acesso" hidden>
+    <h2 id="acesso-titulo"></h2>
+    <p class="suave" id="acesso-texto"></p>
+    <div class="botoes">
+      <button id="total">Dar acesso ao Mac todo</button>
+      <button class="leve" id="mudar">Mudar pasta</button>
+      <button class="leve" id="livre" hidden>Tirar todas as perguntas</button>
+      <button class="leve" id="perguntar" hidden>Voltar a perguntar</button>
+      <button class="leve" id="so-pasta" hidden>Voltar a uma pasta</button>
+    </div>
+    <ul class="permissoes" id="permissoes" hidden>
+      <li><span>Entrar em todas as pastas<br><span class="suave">Acesso total ao disco</span></span><span data-permissao="disco"></span></li>
+      <li><span>Ver o ecrã<br><span class="suave">Gravação do ecrã</span></span><span data-permissao="ecra"></span></li>
+      <li><span>Usar o rato e o teclado<br><span class="suave">Acessibilidade</span></span><span data-permissao="rato"></span></li>
+    </ul>
+    <p class="suave" id="reabrir" hidden style="margin-top:12px">Na lista do macOS, a Ponte chama-se "Python". No Acesso total ao disco, arrasta para lá o Python que aparece no Finder. <span id="no-fim">No fim, desliga a Ponte e volta a abri-la.</span></p>
+    <div class="botoes" id="linha-reiniciar" hidden><button id="reiniciar">Já liguei: reiniciar a Ponte</button></div>
+  </section>
+
+  <section id="trabalho" hidden>
+    <h2>Continuar noutro chat</h2>
+    <p id="trabalho-titulo"></p>
+    <p class="suave" id="trabalho-estado"></p>
+    <p class="suave">Num chat novo com a Ponte ligada, escreve só "continua". Num chat sem a Ponte, cola ou anexa isto:</p>
+    <div class="botoes"><button id="copiar-trabalho">Copiar</button> <a class="botao" id="baixar-trabalho" download>Descarregar ficheiro</a></div>
+  </section>
 
   <ol id="passos" hidden>
     <li>
       <h2>Abre os conectores do Claude</h2>
-      <p class="suave">Entra na tua conta. Se já lá tens uma Ponte Agente de outra vez, apaga-a: o endereço antigo deixou de servir. Carrega em Adicionar e escolhe "Adicionar conector personalizado" (Add custom connector).</p>
+      <p class="suave" id="uma-vez" hidden>Só tens de fazer isto uma vez: o teu endereço é fixo. Se já ligaste a Ponte com este endereço, não faças nada. Se lá tens uma deste Mac com outro endereço, apaga-a; as dos teus outros Macs ficam. Carrega em Adicionar e escolhe "Adicionar conector personalizado" (Add custom connector).</p>
+      <p class="suave" id="cada-vez">Entra na tua conta. Se já lá tens uma Ponte Agente de outra vez, apaga-a: o endereço antigo deixou de servir. Carrega em Adicionar e escolhe "Adicionar conector personalizado" (Add custom connector).</p>
       <a class="botao" href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Abrir o Claude</a>
     </li>
     <li>
       <h2>Cola o endereço</h2>
+      <p class="suave">Dá-lhe o nome <b id="nome">Ponte</b>, para não a confundires com a de outro Mac.</p>
       <div class="copiar"><code id="endereco"></code><button data-de="endereco">Copiar</button></div>
     </li>
     <li>
       <h2>Escolhe "API key" e cola a chave</h2>
       <p class="suave">Está em "Sign-in method". Se não aparecer, escolhe "No sign-in" e, em "Request headers", junta <code>x-api-key</code> com a chave. Não mostres a chave a ninguém: quem a tiver usa este Mac.</p>
       <div class="copiar"><code id="chave">••••••••••••••••••••••••</code><button data-de="chave">Copiar</button></div>
+      <p id="trocar" hidden style="margin:10px 0 0"><button class="leve" id="mudar-chave">Mudar a chave</button></p>
     </li>
     <li>
       <h2>Abre um chat novo e experimenta</h2>
-      <p class="suave">No botão +, em Conectores, liga a Ponte Agente. Depois cola isto:</p>
-      <div class="copiar texto"><code id="teste">Usa a Ponte Agente para ver o que há na minha pasta de trabalho e diz-me o que podes fazer aqui.</code><button data-de="teste">Copiar</button></div>
+      <p class="suave">Na página do conector, em "Tool permissions", escolhe "Always allow" (permitir sempre), se a tua conta o tiver: senão o Claude para a cada passo para te perguntar. Num chat, no botão +, em Conectores, liga a Ponte Agente. Depois cola isto:</p>
+      <div class="copiar texto"><code id="teste">Usa a Ponte Agente<span id="mac-teste"></span> para ver o que há nesse Mac e diz-me o que podes fazer lá.</code><button data-de="teste">Copiar</button></div>
     </li>
   </ol>
 
   <div class="pe">
-    <p><span class="suave">Pasta de trabalho:</span> <span id="pasta">por escolher</span></p>
-    <span><button class="leve" id="mudar">Mudar pasta</button> <button class="leve" id="desligar">Desligar</button></span>
+    <p class="suave" id="duracao">Desliga-se sozinha ao fim de 2 horas sem uso.</p>
+    <button class="leve" id="desligar">Desligar</button>
   </div>
 </main>
 <script>
@@ -85,15 +125,70 @@
     acabou = true;
     $("ponto").className = "ponto";
     $("estado").textContent = "Desligada. O chat já não chega a este Mac.";
-    for (const id of ["passos", "problema", "outra"]) $(id).hidden = true;
+    for (const id of ["passos", "problema", "outra", "acesso", "trabalho", "quem", "estranhos"]) $(id).hidden = true;
     document.querySelector(".pe").hidden = true;
   }
-  let falhas = 0;
+  function mostrarAcesso(e) {
+    $("acesso").hidden = !e.pastas.length;
+    if (e.mac) { $("mac").textContent = " · " + e.mac; $("mac-teste").textContent = " do " + e.mac; $("nome").textContent = "Ponte " + e.mac; document.title = "Ponte · " + e.mac; }
+    $("acesso-titulo").textContent = e.total ? "O chat pode mexer no Mac todo" : "O chat só pode mexer em " + e.pastas.join(", ");
+    $("acesso-texto").textContent = e.livre
+      ? "Faz tudo sem te perguntar nada e sem barreira. Só está travado apagar o disco ou a tua pasta pessoal inteira."
+      : e.total
+      ? "Trabalha sem te perguntar. Pergunta só para apagar, publicar, senhas e chaves, mensagens, arranque automático e administrador."
+      : "Pede-te autorização numa janela para mudar coisas ou sair desta pasta.";
+    $("total").hidden = $("mudar").hidden = !!e.total;
+    $("so-pasta").hidden = !e.total;
+    $("livre").hidden = !e.total || e.livre;
+    $("perguntar").hidden = !e.livre;
+    $("permissoes").hidden = !e.permissoes;
+    if (!e.permissoes) return $("reabrir").hidden = $("linha-reiniciar").hidden = true;
+    $("reabrir").hidden = Object.values(e.permissoes).every(Boolean);
+    $("no-fim").hidden = !!e.servico;
+    $("linha-reiniciar").hidden = !e.servico || $("reabrir").hidden;
+    document.querySelectorAll("[data-permissao]").forEach(s => {
+      const qual = s.dataset.permissao, sim = e.permissoes[qual];
+      if (s.dataset.sim === String(sim)) return;
+      s.dataset.sim = sim;
+      s.textContent = sim ? "Ligada" : "";
+      s.className = sim ? "ligada" : "";
+      if (!sim) {
+        const b = document.createElement("button");
+        b.className = "leve"; b.textContent = "Ligar";
+        b.onclick = () => pedir("permissao-" + qual, "POST");
+        s.append(b);
+      }
+    });
+  }
+  function mostrarQuem(q, x, so) {
+    $("quem").hidden = !q;
+    if (q) $("quem").textContent = (q.quem === "claude" ? "Quem trabalha aqui é o Claude: o último pedido veio dos servidores da Anthropic"
+      : q.quem === "casa" ? "O último pedido veio de um aparelho da tua rede, não do Claude"
+      : q.quem === "fora" ? "O último pedido não veio do Claude" : "Não consigo ver de onde veio o último pedido") + (q.ip ? " (" + q.ip + ")" : "") + ", " + q.hora + ".";
+    $("estranhos").hidden = so && !x;
+    $("origem").textContent = so ? "Fui eu: deixar entrar" : "Deixar só o Claude";
+    $("origem").onclick = () => pedir(so ? "todos" : "so-claude", "POST");
+    $("estranhos-texto").textContent = !so ? "Quem tiver a chave entra, mesmo que não venha do Claude."
+      : x ? "Recusei " + x.quantos + (x.quantos === 1 ? " pedido que trazia" : " pedidos que traziam") + " a tua chave sem vir do Claude (último: "
+      + x.ip + ", " + x.hora + "). Se não foste tu, muda a chave." : "";
+  }
+  function mostrarTrabalho(t) {
+    $("trabalho").hidden = !t;
+    if (!t) return;
+    $("trabalho-titulo").textContent = t.titulo;
+    $("trabalho-estado").textContent = (t.acabado ? "Acabado" : "Por acabar") + " · " + t.quando + " · " + t.feito + (t.feito === 1 ? " passo feito, " : " passos feitos, ") + t.falta + " por fazer";
+  }
+  let falhas = 0, aReiniciar = 0;
   async function ver() {
     if (acabou) return;
     try {
       const e = await pedir("estado");
       falhas = 0;
+      if (aReiniciar && Date.now() > aReiniciar) {
+        aReiniciar = 0;
+        $("reiniciar").disabled = false;
+        $("reiniciar").textContent = "Já liguei: reiniciar a Ponte";
+      }
       chave = e.chave;
       $("ponto").className = "ponto" + (e.fase === "pronta" ? " sim" : e.fase === "parada" ? " nao" : "");
       $("estado").textContent = e.fase === "pronta" && e.ligado
@@ -104,9 +199,14 @@
       $("outra").hidden = e.fase !== "parada";
       $("passos").hidden = e.fase !== "pronta";
       if (e.endereco) $("endereco").textContent = e.endereco;
-      $("pasta").textContent = e.pastas.join(", ") || "por escolher";
+      $("uma-vez").hidden = $("trocar").hidden = !e.fixo;
+      $("cada-vez").hidden = !!e.fixo;
+      if (e.servico) $("duracao").textContent = "Está sempre a correr. Se a desligares, volta quando reiniciares o Mac.";
+      mostrarAcesso(e);
+      mostrarQuem(e.quem, e.estranhos, e.so_claude);
+      mostrarTrabalho(e.trabalho);
     } catch (_) {
-      if (++falhas >= 3) return fim();
+      if (++falhas >= (aReiniciar ? 30 : 3)) return fim();
     }
     setTimeout(ver, 1500);
   }
@@ -117,6 +217,27 @@
     setTimeout(() => b.textContent = "Copiar", 1600);
   });
   $("mudar").onclick = () => pedir("pasta", "POST");
+  $("reiniciar").onclick = async () => {
+    aReiniciar = Date.now() + 4000;
+    $("reiniciar").disabled = true;
+    $("reiniciar").textContent = "A reiniciar…";
+    await pedir("reiniciar", "POST");
+  };
+  $("mudar-chave").onclick = () => {
+    if (confirm("A chave atual deixa já de servir. Depois tens de apagar o conector no Claude e fazer outro com a chave nova. Mudar?")) pedir("chave", "POST");
+  };
+  $("total").onclick = () => pedir("total", "POST");
+  $("so-pasta").onclick = () => pedir("so-pasta", "POST");
+  $("livre").onclick = () => pedir("livre", "POST");
+  $("perguntar").onclick = () => pedir("perguntar", "POST");
+  $("baixar-trabalho").href = location.pathname + "trabalho";
+  $("copiar-trabalho").onclick = async () => {
+    // O Safari só deixa copiar durante o clique: por isso vai a promessa e não o texto já descarregado.
+    const texto = fetch(location.pathname + "trabalho").then(r => r.text()).then(t => new Blob([t], { type: "text/plain" }));
+    await navigator.clipboard.write([new ClipboardItem({ "text/plain": texto })]);
+    $("copiar-trabalho").textContent = "Copiado";
+    setTimeout(() => $("copiar-trabalho").textContent = "Copiar", 1600);
+  };
   $("ligar").onclick = () => pedir("ligar", "POST");
   $("desligar").onclick = async () => { await pedir("desligar", "POST"); fim(); };
   ver();

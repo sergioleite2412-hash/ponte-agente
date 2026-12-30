@@ -2,9 +2,9 @@
 # Corre todos os grupos de testes ao mesmo tempo (menos de 1 minuto). Só usa ficheiros falsos.
 cd "${0:A:h}" || exit 1
 R=$(mktemp -d /private/tmp/ponte-res-XXXXXX)
-GRUPOS=(Barreira CasaInteira Terminal Ficheiros Servidor Colar Ligacao Tunel Instalador)
+GRUPOS=(Barreira CasaInteira Terminal Ficheiros MacTodo Continuar Rato Servidor Colar Ligacao Origem Tunel Instalador)
 for g in $GRUPOS; do
-  f=testes.py; [[ $g == (Ligacao|Tunel|Instalador) ]] && f=testes_web.py
+  f=testes.py; [[ $g == (Ligacao|Origem|Tunel|Instalador) ]] && f=testes_web.py
   ( /usr/bin/python3 $f $g > "$R/$g" 2>&1; echo $? > "$R/$g.codigo" ) &
 done
 wait
