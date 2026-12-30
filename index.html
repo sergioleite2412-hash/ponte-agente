@@ -26,7 +26,9 @@
   dl { margin: 0; display: grid; gap: 14px; }
   dt { font-weight: 600; }
   dd { margin: 0; color: var(--suave); }
-  ul { padding-left: 20px; margin: 0 0 14px; }
+  ul, ol { padding-left: 20px; margin: 0 0 14px; }
+  ol { margin-top: 16px; }
+  code { font: 14px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
   li { margin: 0 0 6px; }
   a { color: var(--cor); }
   footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 15px; }
@@ -49,6 +51,21 @@
     <h3>Por agora, só em Mac</h3>
     <p class="suave" style="margin:0">Este computador não parece ser um Mac. Abre esta página num Mac para instalar.</p>
   </section>
+
+  <h2 id="ligar">Como ligar ao Claude</h2>
+  <p>Depois de instalar, abre a app "Ponte Agente" e escolhe uma pasta. O painel dá-te as duas coisas de que precisas:</p>
+  <dl>
+    <div><dt>O endereço (http)</dt><dd>Parecido com <code>https://nomes-ao-acaso.trycloudflare.com/mcp</code></dd></div>
+    <div><dt>A chave (API key)</dt><dd>É só tua. Quem a tiver usa o teu Mac: não a mostres a ninguém.</dd></div>
+  </dl>
+  <ol>
+    <li>Abre os <a href="https://claude.ai/customize/connectors">conectores do Claude</a>, carrega em Adicionar e escolhe "Adicionar conector personalizado" (Add custom connector).</li>
+    <li>Dá-lhe um nome, por exemplo "Ponte", e cola o endereço.</li>
+    <li>Em "Sign-in method", escolhe "API key" e cola a chave. Se não aparecer, escolhe "No sign-in" e, em "Request headers", junta <code>x-api-key</code> com a chave.</li>
+    <li>Na página do conector, em "Tool permissions", escolhe "Always allow" (permitir sempre), se a tua conta o tiver.</li>
+    <li>Abre um chat novo, liga a Ponte Agente no botão +, em Conectores, e escreve: <em>Usa a Ponte Agente para ver o que há nesse Mac e diz-me o que podes fazer lá.</em></li>
+  </ol>
+  <p class="suave">O endereço e a chave saem do teu painel, não desta página. O endereço muda cada vez que abres a Ponte: apaga o conector antigo no Claude e adiciona outro.</p>
 
   <h2>O que precisas</h2>
   <ul>
